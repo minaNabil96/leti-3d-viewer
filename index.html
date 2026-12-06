@@ -1,1 +1,378 @@
-﻿<!doctype html><meta charset='utf-8'><title>leti-3d-viewer</title><p>Viewer placeholder
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Маска Тутанхамона — 3D-просмотрщик</title>
+<meta name="description" content="Интерактивная 3D-модель маски Тутанхамона, восстановленная из одной фотографии сервисами Stable Fast 3D и TripoSR." />
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --panel-2: #1f232e;
+    --line: #2c3140;
+    --text: #e8eaf0;
+    --muted: #9aa3b2;
+    --accent: #d4af37;
+    --accent-2: #f2d675;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 700px at 20% -10%, #1b2030 0%, var(--bg) 55%);
+    color: var(--text);
+    font: 15px/1.55 "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+  a { color: var(--accent-2); }
+  header {
+    padding: 26px 28px 10px;
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+  .eyebrow {
+    color: var(--accent);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  h1 {
+    margin: 8px 0 6px;
+    font-size: clamp(22px, 3vw, 34px);
+    line-height: 1.2;
+    font-weight: 700;
+  }
+  .sub { color: var(--muted); max-width: 760px; margin: 0; }
+  main {
+    max-width: 1240px;
+    margin: 18px auto 40px;
+    padding: 0 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 316px;
+    gap: 18px;
+    align-items: start;
+  }
+  .stage {
+    position: relative;
+    background: linear-gradient(180deg, #12151d, #0b0d12);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    min-height: 620px;
+  }
+  model-viewer {
+    width: 100%;
+    height: 620px;
+    background: transparent;
+    --poster-color: transparent;
+    outline: none;
+  }
+  .stage[data-bg="light"] model-viewer { background: #e9e6df; }
+  .stage[data-bg="studio"] model-viewer {
+    background: radial-gradient(circle at 50% 35%, #3a3f4d 0%, #15171d 65%);
+  }
+  .badge {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    background: rgba(10, 12, 17, .72);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    backdrop-filter: blur(6px);
+    z-index: 2;
+  }
+  .badge b { color: var(--text); font-weight: 600; }
+  .hint {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(10, 12, 17, .72);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 6px 10px;
+    z-index: 2;
+  }
+  aside {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  aside h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--muted);
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+  .group + .group { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .seg { display: flex; gap: 8px; }
+  .seg button {
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .seg button[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: rgba(212, 175, 55, .16);
+    color: var(--accent-2);
+  }
+  .seg button:hover { border-color: #4a5265; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; }
+  .row label { font-size: 13.5px; color: var(--text); }
+  .row output { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex: 0 0 auto; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; cursor: pointer; background: #343a4a;
+    border-radius: 999px; transition: .2s;
+  }
+  .slider::before {
+    content: ""; position: absolute; height: 18px; width: 18px; left: 3px; top: 3px;
+    background: #fff; border-radius: 50%; transition: .2s;
+  }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(20px); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .actions button, .actions a.btn {
+    text-align: center;
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .actions button:hover, .actions a.btn:hover { border-color: var(--accent); }
+  .stats { font-size: 13px; color: var(--muted); }
+  .stats dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; }
+  .stats dt { color: var(--muted); }
+  .stats dd { margin: 0; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+  footer {
+    max-width: 1240px;
+    margin: 0 auto 40px;
+    padding: 0 28px;
+    color: var(--muted);
+    font-size: 12.5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    justify-content: space-between;
+  }
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; }
+    model-viewer, .stage { min-height: 460px; }
+    model-viewer { height: 460px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Модуль 4 · Задание 1 · Из фотографии в 3D</div>
+  <h1>Маска Тутанхамона: одна фотография → два взгляда на 3D</h1>
+  <p class="sub">
+    Интерактивная модель, восстановленная по одному любительскому снимку.
+    Сервис А — Stable Fast 3D, сервис Б — TripoSR. Вращение, масштаб и перемещение —
+    мышью или одним пальцем, колесо мыши — приближение.
+  </p>
+</header>
+
+<main>
+  <section class="stage" id="stage" data-bg="dark">
+    <div class="badge">Модель: <b id="modelName">Stable Fast 3D</b></div>
+    <model-viewer
+      id="viewer"
+      src="models/model_A_sf3d.glb"
+      alt="3D-модель маски Тутанхамона"
+      camera-controls
+      touch-action="pan-y"
+      auto-rotate
+      rotation-per-second="18deg"
+      interaction-prompt="auto"
+      environment-image="neutral"
+      exposure="1"
+      shadow-intensity="1"
+      shadow-softness="0.8"
+      camera-orbit="35deg 72deg 105%"
+      min-camera-orbit="auto auto 30%"
+      max-camera-orbit="auto auto 300%"
+      poster="source_photo.png"
+      reveal="auto"
+      ar
+      ar-modes="webxr scene-viewer quick-look"
+    ></model-viewer>
+    <div class="hint">ЛКМ — вращать · колесо — масштаб · ПКМ — сдвинуть</div>
+  </section>
+
+  <aside>
+    <div class="group">
+      <h2>Модель</h2>
+      <div class="seg" role="group" aria-label="Выбор модели">
+        <button id="btnA" aria-pressed="true">А · SF3D</button>
+        <button id="btnB" aria-pressed="false">Б · TripoSR</button>
+      </div>
+      <div class="stats" style="margin-top:14px">
+        <dl>
+          <dt>Вершин</dt><dd id="stVerts">16 030</dd>
+          <dt>Полигонов</dt><dd id="stFaces">28 420</dd>
+          <dt>Файл</dt><dd id="stSize">991 КБ</dd>
+          <dt>Габариты, м</dt><dd id="stDims">0,89 × 0,62 × 0,41</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Вращение</h2>
+      <div class="row">
+        <label for="autoRotate">Автовращение</label>
+        <span class="switch">
+          <input id="autoRotate" type="checkbox" checked />
+          <span class="slider"></span>
+        </span>
+      </div>
+      <div class="row">
+        <label for="speed">Скорость</label>
+        <output id="speedOut">18°/с</output>
+      </div>
+      <input id="speed" type="range" min="0" max="60" step="1" value="18" />
+    </div>
+
+    <div class="group">
+      <h2>Свет и фон</h2>
+      <div class="row">
+        <label for="exposure">Экспозиция</label>
+        <output id="expOut">1,00</output>
+      </div>
+      <input id="exposure" type="range" min="0.4" max="1.8" step="0.05" value="1" />
+      <div class="row">
+        <label for="shadow">Тень</label>
+        <output id="shadowOut">1,00</output>
+      </div>
+      <input id="shadow" type="range" min="0" max="2" step="0.1" value="1" />
+      <div class="seg" role="group" aria-label="Фон сцены" style="margin-top:10px">
+        <button data-bg="dark" aria-pressed="true">Тёмный</button>
+        <button data-bg="studio" aria-pressed="false">Студия</button>
+        <button data-bg="light" aria-pressed="false">Светлый</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Действия</h2>
+      <div class="actions">
+        <button id="reset">Сбросить камеру</button>
+        <button id="full">Во весь экран</button>
+        <a class="btn" id="download" href="models/model_A_sf3d.glb" download>Скачать GLB</a>
+        <a class="btn" href="https://github.com/minaNabil96/leti-3d-viewer" target="_blank" rel="noopener">Исходники</a>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <span>Фото: собственная фотография автора работы (маска Тутанхамона, Большой Египетский музей, Гиза).</span>
+  <span>Модели: <a href="https://huggingface.co/spaces/stabilityai/stable-fast-3d" target="_blank" rel="noopener">stable-fast-3d</a> · <a href="https://huggingface.co/spaces/stabilityai/TripoSR" target="_blank" rel="noopener">TripoSR</a></span>
+</footer>
+
+<script>
+  const MODELS = {
+    A: {
+      name: "Stable Fast 3D",
+      src: "models/model_A_sf3d.glb",
+      verts: "16 030", faces: "28 420", size: "991 КБ",
+      dims: "0,89 × 0,62 × 0,41",
+    },
+    B: {
+      name: "TripoSR",
+      src: "models/model_B_triposr.glb",
+      verts: "90 895", faces: "181 778", size: "3,55 МБ",
+      dims: "0,80 × 0,91 × 0,97",
+    },
+  };
+
+  const viewer = document.getElementById("viewer");
+  const stage = document.getElementById("stage");
+  const btnA = document.getElementById("btnA");
+  const btnB = document.getElementById("btnB");
+  const download = document.getElementById("download");
+
+  function selectModel(key) {
+    const m = MODELS[key];
+    viewer.src = m.src;
+    document.getElementById("modelName").textContent = m.name;
+    document.getElementById("stVerts").textContent = m.verts;
+    document.getElementById("stFaces").textContent = m.faces;
+    document.getElementById("stSize").textContent = m.size;
+    document.getElementById("stDims").textContent = m.dims;
+    download.href = m.src;
+    btnA.setAttribute("aria-pressed", String(key === "A"));
+    btnB.setAttribute("aria-pressed", String(key === "B"));
+  }
+  btnA.addEventListener("click", () => selectModel("A"));
+  btnB.addEventListener("click", () => selectModel("B"));
+
+  const auto = document.getElementById("autoRotate");
+  auto.addEventListener("change", () => { viewer.autoRotate = auto.checked; });
+
+  const speed = document.getElementById("speed");
+  const speedOut = document.getElementById("speedOut");
+  speed.addEventListener("input", () => {
+    viewer.rotationPerSecond = speed.value + "deg";
+    speedOut.textContent = speed.value + "°/с";
+  });
+
+  const exposure = document.getElementById("exposure");
+  const expOut = document.getElementById("expOut");
+  exposure.addEventListener("input", () => {
+    viewer.exposure = Number(exposure.value);
+    expOut.textContent = Number(exposure.value).toFixed(2).replace(".", ",");
+  });
+
+  const shadow = document.getElementById("shadow");
+  const shadowOut = document.getElementById("shadowOut");
+  shadow.addEventListener("input", () => {
+    viewer.shadowIntensity = Number(shadow.value);
+    shadowOut.textContent = Number(shadow.value).toFixed(2).replace(".", ",");
+  });
+
+  document.querySelectorAll("[data-bg]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      stage.dataset.bg = btn.dataset.bg;
+      document.querySelectorAll("[data-bg]").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === btn)));
+      viewer.environmentImage = btn.dataset.bg === "studio" ? "neutral" : "neutral";
+    });
+  });
+
+  document.getElementById("reset").addEventListener("click", () => {
+    viewer.cameraOrbit = "35deg 72deg 105%";
+    viewer.fieldOfView = "auto";
+    viewer.resetTurntableRotation();
+  });
+
+  document.getElementById("full").addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else stage.requestFullscreen?.();
+  });
+</script>
+</body>
+</html>
