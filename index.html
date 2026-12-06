@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Маска Тутанхамона — 3D-просмотрщик</title>
-<meta name="description" content="Интерактивная 3D-модель маски Тутанхамона, восстановленная из одной фотографии сервисами Stable Fast 3D и TripoSR." />
+<title>Симсимия — 3D-просмотрщик</title>
+<meta name="description" content="Интерактивная 3D-модель симсимии, восстановленная из одной фотографии сервисами Stable Fast 3D и TripoSR." />
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
 <style>
   :root {
@@ -189,9 +189,9 @@
 
 <header>
   <div class="eyebrow">Модуль 4 · Задание 1 · Из фотографии в 3D</div>
-  <h1>Маска Тутанхамона: одна фотография → два взгляда на 3D</h1>
+  <h1>Симсимия: одна фотография → два взгляда на 3D</h1>
   <p class="sub">
-    Интерактивная модель, восстановленная по одному любительскому снимку.
+    Интерактивная модель струнного инструмента, восстановленная по одному снимку.
     Сервис А — Stable Fast 3D, сервис Б — TripoSR. Вращение, масштаб и перемещение —
     мышью или одним пальцем, колесо мыши — приближение.
   </p>
@@ -203,7 +203,7 @@
     <model-viewer
       id="viewer"
       src="models/model_A_sf3d.glb"
-      alt="3D-модель маски Тутанхамона"
+      alt="3D-модель симсимии — струнного инструмента городов канала"
       camera-controls
       touch-action="pan-y"
       auto-rotate
@@ -213,7 +213,7 @@
       exposure="1"
       shadow-intensity="1"
       shadow-softness="0.8"
-      camera-orbit="35deg 72deg 105%"
+      camera-orbit="180deg 76deg 105%"
       min-camera-orbit="auto auto 30%"
       max-camera-orbit="auto auto 300%"
       poster="source_photo.png"
@@ -233,10 +233,10 @@
       </div>
       <div class="stats" style="margin-top:14px">
         <dl>
-          <dt>Вершин</dt><dd id="stVerts">16 030</dd>
-          <dt>Полигонов</dt><dd id="stFaces">28 420</dd>
-          <dt>Файл</dt><dd id="stSize">991 КБ</dd>
-          <dt>Габариты, м</dt><dd id="stDims">0,89 × 0,62 × 0,41</dd>
+          <dt>Вершин</dt><dd id="stVerts">11 493</dd>
+          <dt>Полигонов</dt><dd id="stFaces">18 448</dd>
+          <dt>Файл</dt><dd id="stSize">826 КБ</dd>
+          <dt>Габариты, м</dt><dd id="stDims">0,73 × 0,91 × 0,21</dd>
         </dl>
       </div>
     </div>
@@ -289,7 +289,7 @@
 </main>
 
 <footer>
-  <span>Фото: собственная фотография автора работы (маска Тутанхамона, Большой Египетский музей, Гиза).</span>
+  <span>Фото: собственная фотография автора работы (симсимия, Египет, 21.06.2026).</span>
   <span>Модели: <a href="https://huggingface.co/spaces/stabilityai/stable-fast-3d" target="_blank" rel="noopener">stable-fast-3d</a> · <a href="https://huggingface.co/spaces/stabilityai/TripoSR" target="_blank" rel="noopener">TripoSR</a></span>
 </footer>
 
@@ -298,16 +298,20 @@
     A: {
       name: "Stable Fast 3D",
       src: "models/model_A_sf3d.glb",
-      verts: "16 030", faces: "28 420", size: "991 КБ",
-      dims: "0,89 × 0,62 × 0,41",
+      verts: "11 493", faces: "18 448", size: "826 КБ",
+      dims: "0,73 × 0,91 × 0,21",
+      orbit: "180deg 76deg 105%",
     },
     B: {
       name: "TripoSR",
       src: "models/model_B_triposr.glb",
-      verts: "90 895", faces: "181 778", size: "3,55 МБ",
-      dims: "0,80 × 0,91 × 0,97",
+      verts: "71 270", faces: "142 528", size: "2,78 МБ",
+      dims: "0,78 × 1,00 × 0,70",
+      orbit: "0deg 78deg 105%",
     },
   };
+
+  let current = "A";
 
   const viewer = document.getElementById("viewer");
   const stage = document.getElementById("stage");
@@ -318,6 +322,8 @@
   function selectModel(key) {
     const m = MODELS[key];
     viewer.src = m.src;
+    viewer.cameraOrbit = m.orbit;
+    current = key;
     document.getElementById("modelName").textContent = m.name;
     document.getElementById("stVerts").textContent = m.verts;
     document.getElementById("stFaces").textContent = m.faces;
@@ -364,7 +370,7 @@
   });
 
   document.getElementById("reset").addEventListener("click", () => {
-    viewer.cameraOrbit = "35deg 72deg 105%";
+    viewer.cameraOrbit = MODELS[current].orbit;
     viewer.fieldOfView = "auto";
     viewer.resetTurntableRotation();
   });
